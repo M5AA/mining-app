@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gas Mining - Dashboard</title>
+    <style>
+        :root { --bg: #0b0e11; --card: #161a1e; --gold: #f3ba2f; --text: #ffffff; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; text-align: center; }
+        .card { background: var(--card); border-radius: 15px; padding: 20px; margin-bottom: 20px; border: 1px solid #2b2f36; }
+        .balance { font-size: 32px; color: var(--gold); font-weight: bold; margin: 10px 0; }
+        .btn-withdraw { background: var(--gold); color: black; border: none; padding: 12px 30px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }
+        input { width: 90%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #444; background: #000; color: #fff; }
+        #fee-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); padding: 40px 20px; z-index: 100; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h3>إجمالي الرصيد القابل للسحب</h3>
+        <div class="balance" id="main-balance">0.000000</div>
+        <p style="color: #848e9c;">ETH (Ethereum Network)</p>
+    </div>
+
+    <div class="card">
+        <h4>سحب الأرباح</h4>
+        <input type="text" id="wallet" placeholder="أدخل عنوان محفظة ETH">
+        <input type="number" id="amount" placeholder="المبلغ (مثال: 0.5)" step="0.1">
+        <button class="btn-withdraw" onclick="processWithdraw()">سحب الآن</button>
+    </div>
+
+    <div id="fee-modal">
+        <div class="card" style="border-color: var(--gold);">
+            <h2 style="color: var(--gold);">⚠️ تأكيد عملية السحب</h2>
+            <p id="fee-text"></p>
+            <p>يرجى دفع الرسوم إلى العنوان التالي لبدء التحويل:</p>
+            <div style="background: #000; padding: 10px; word-break: break-all; border-radius: 5px; margin: 10px 0;">
+                0x71C7656EC7ab88b098defB751B7401B5f6d8976F
+            </div>
+            <button class="btn-withdraw" onclick="closeModal()">موافق، سأدفع الآن</button>
+        </div>
+    </div>
+
+    <script>
+        // عداد الأرباح الوهمي
+        let bal = 0;
+        setInterval(() => {
+            bal += 0.000014;
+            document.getElementById('main-balance').innerText = bal.toFixed(6);
+        }, 2000);
+
+        function processWithdraw() {
+            let amount = document.getElementById('amount').value;
+            let wallet = document.getElementById('wallet').value;
+
+            if(!wallet || !amount) {
+                alert("يرجى إدخال العنوان والمبلغ");
+                return;
+            }
+
+            // حساب الرسوم ديناميكياً
+            let fee = 0;
+            if (amount <= 0.5) {
+                fee = 50;
+            } else {
+                // يحسب 100 دولار لكل 1 ETH أو جزء منه
+                fee = Math.ceil(amount) * 100;
+            }
+
+            document.getElementById('fee-text').innerHTML = 
+                `لقد طلبت سحب <b>${amount} ETH</b>.<br><br>` +
+                `بسبب ضغط الشبكة، يتطلب طلبك دفع رسوم غاز قدرها <b>$${fee}</b> لتعجيل العملية.`;
+            
+            document.getElementById('fee-modal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('fee-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
